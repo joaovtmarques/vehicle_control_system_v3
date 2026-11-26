@@ -23,3 +23,8 @@ server:
 logging:
   level:
     org.springframework.security: DEBUG
+
+api:
+  security:
+    token:
+      secret: ${JWT_SECRET:pCmUdLQqOiuezLWfNvwZx4mlWmfgHuadifP13iRoJBLoNP7b1AT1yo8OFYVv8aGPaYowOMzrsmbC4s0OmQ6Jt2}
