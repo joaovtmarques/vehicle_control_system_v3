@@ -6,14 +6,15 @@ import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.MilitaryOrg
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.User;
 
 public record CreateUserCommand(
-    UUID id,
+    UUID authUserId,
     String name,
     String warName,
     String cpf,
     String militaryOrganization) {
+
   public User toModel() {
     return User.create(
-        id,
+        authUserId,
         name,
         warName,
         cpf,

@@ -18,8 +18,11 @@ public class FindUserByCpfUseCaseImpl implements FindUserByCpfUseCase {
     String sanitizedCpf = User.sanitizeAndValidateCpf(query.cpf());
     Optional<User> userOpt = userRepository.findByCpf(sanitizedCpf);
 
-    if (userOpt.isPresent() && !userOpt.get().getId().equals(query.authenticatedUserId())) {
-      throw new CpfAlreadyRegisteredException("Este CPF já está cadastrado para outra conta.");
+    if (userOpt.isPresent()) {
+      User found = userOpt.get();
+      if (found.getAuthUserId() != null && !found.getAuthUserId().equals(query.authenticatedUserId())) {
+        throw new CpfAlreadyRegisteredException("Este CPF já está vinculado a outra conta.");
+      }
     }
 
     return userOpt;

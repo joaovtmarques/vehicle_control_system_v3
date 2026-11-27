@@ -1,7 +1,10 @@
 package com.joaovtmarques.vehicle_control_system_v3.domain.user.usecase.create;
 
+import java.util.Optional;
+
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.exception.CpfAlreadyRegisteredException;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.exception.UserProfileAlreadyExistsException;
+import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.MilitaryOrganization;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.User;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.repository.UserRepository;
 
@@ -15,11 +18,25 @@ public class CreateUserUseCaseImpl implements CreateUserUseCase {
 
   @Override
   public User execute(CreateUserCommand command) {
-    if (userRepository.findById(command.id()).isPresent()) {
-      throw new UserProfileAlreadyExistsException("O perfil militar deste usuário já foi cadastrado.");
+    if (command.authUserId() != null && userRepository.findByAuthUserId(command.authUserId()).isPresent()) {
+      throw new UserProfileAlreadyExistsException("Esta conta de autenticação já possui um perfil militar vinculado.");
     }
 
-    if (userRepository.findByCpf(command.cpf()).isPresent()) {
+    String sanitizedCpf = User.sanitizeAndValidateCpf(command.cpf());
+    Optional<User> existingByCpf = userRepository.findByCpf(sanitizedCpf);
+
+    if (existingByCpf.isPresent()) {
+      User existingUser = existingByCpf.get();
+
+      if (command.authUserId() != null && existingUser.getAuthUserId() == null) {
+        existingUser.linkAuthAccount(command.authUserId());
+        existingUser.updateMilitaryInfo(
+            command.name(),
+            command.warName(),
+            MilitaryOrganization.fromString(command.militaryOrganization()));
+        return userRepository.save(existingUser);
+      }
+
       throw new CpfAlreadyRegisteredException("Este CPF já está cadastrado no sistema.");
     }
 

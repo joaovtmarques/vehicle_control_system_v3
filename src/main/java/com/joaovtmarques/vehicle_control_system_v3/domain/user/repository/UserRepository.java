@@ -17,4 +17,6 @@ public interface UserRepository {
   List<User> findAll();
 
   List<User> findByWarNameContainingIgnoreCase(String warName);
+
+  Optional<User> findByAuthUserId(UUID authUserId);
 }

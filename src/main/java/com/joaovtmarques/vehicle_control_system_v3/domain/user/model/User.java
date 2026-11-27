@@ -8,24 +8,24 @@ import com.joaovtmarques.vehicle_control_system_v3.domain.user.exception.Invalid
 public class User {
 
   private final UUID id;
+  private UUID authUserId;
   private String name;
   private String warName;
   private final String cpf;
   private MilitaryOrganization militaryOrganization;
 
-  private User(UUID id, String name, String warName, String cpf, MilitaryOrganization militaryOrganization) {
+  private User(UUID id, UUID authUserId, String name, String warName, String cpf,
+      MilitaryOrganization militaryOrganization) {
     this.id = id;
+    this.authUserId = authUserId;
     this.name = name;
     this.warName = warName;
     this.cpf = cpf;
     this.militaryOrganization = militaryOrganization;
   }
 
-  public static User create(UUID id, String name, String warName, String cpf,
+  public static User create(UUID authUserId, String name, String warName, String cpf,
       MilitaryOrganization militaryOrganization) {
-    if (id == null) {
-      throw new InvalidUserDataException("O ID do usuário é obrigatório.");
-    }
     if (name == null || name.isBlank()) {
       throw new InvalidUserDataException("O nome completo é obrigatório.");
     }
@@ -38,16 +38,24 @@ public class User {
     }
 
     return new User(
-        id,
+        null,
+        authUserId,
         name.trim(),
         warName.trim(),
         sanitizedCpf,
         militaryOrganization);
   }
 
-  public static User restore(UUID id, String name, String warName, String cpf,
+  public static User restore(UUID id, UUID authUserId, String name, String warName, String cpf,
       MilitaryOrganization militaryOrganization) {
-    return new User(id, name, warName, cpf, militaryOrganization);
+    return new User(id, authUserId, name, warName, cpf, militaryOrganization);
+  }
+
+  public void linkAuthAccount(UUID authUserId) {
+    if (authUserId == null) {
+      throw new InvalidUserDataException("O ID da conta de autenticação não pode ser nulo.");
+    }
+    this.authUserId = authUserId;
   }
 
   public void updateMilitaryInfo(String name, String warName, MilitaryOrganization militaryOrganization) {
@@ -79,6 +87,10 @@ public class User {
 
   public UUID getId() {
     return id;
+  }
+
+  public UUID getAuthUserId() {
+    return authUserId;
   }
 
   public String getName() {
