@@ -32,12 +32,14 @@ class ListAllUsersUseCaseImplTest {
   void shouldReturnAllUsers() {
     User user1 = User.restore(
         UUID.randomUUID(),
+        UUID.randomUUID(),
         "João Vitor Marques",
         "Marques",
         "11111111111",
         MilitaryOrganization.COMANDO_BRIGADA);
     User user2 = User.restore(
         UUID.randomUUID(),
+        null,
         "Lucas Silva",
         "Silva",
         "22222222222",

@@ -34,8 +34,10 @@ class UpdateUserUseCaseImplTest {
   @DisplayName("Deve atualizar nome, nome de guerra e OM mantendo ID e CPF inalterados")
   void shouldUpdateUserSuccessfully() {
     UUID userId = UUID.randomUUID();
+    UUID authUserId = UUID.randomUUID();
     User existingUser = User.restore(
         userId,
+        authUserId,
         "João Marques",
         "Marques",
         "12345678900",
@@ -53,6 +55,7 @@ class UpdateUserUseCaseImplTest {
     User updatedUser = updateUserUseCase.execute(command);
 
     assertEquals(userId, updatedUser.getId());
+    assertEquals(authUserId, updatedUser.getAuthUserId());
     assertEquals("12345678900", updatedUser.getCpf());
     assertEquals("João Vitor Marques", updatedUser.getName());
     assertEquals("Sgt Marques", updatedUser.getWarName());
@@ -76,7 +79,7 @@ class UpdateUserUseCaseImplTest {
   @DisplayName("Deve lançar exceção e não salvar se a nova Organização Militar for inválida")
   void shouldThrowWhenMilitaryOrganizationIsInvalid() {
     UUID userId = UUID.randomUUID();
-    User existingUser = User.restore(userId, "João", "Marques", "12345678900", MilitaryOrganization.BASE_ADM);
+    User existingUser = User.restore(userId, null, "João", "Marques", "12345678900", MilitaryOrganization.BASE_ADM);
     var command = new UpdateUserCommand(userId, "João Vitor", "Marques", "OM_INVALIDA");
 
     when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));
@@ -89,7 +92,7 @@ class UpdateUserUseCaseImplTest {
   @DisplayName("Deve lançar exceção e não salvar se o novo nome ou nome de guerra estiverem em branco")
   void shouldThrowWhenNewDataIsBlank() {
     UUID userId = UUID.randomUUID();
-    User existingUser = User.restore(userId, "João", "Marques", "12345678900", MilitaryOrganization.BASE_ADM);
+    User existingUser = User.restore(userId, null, "João", "Marques", "12345678900", MilitaryOrganization.BASE_ADM);
     var command = new UpdateUserCommand(userId, "   ", "Marques", "BASE_ADM");
 
     when(userRepository.findById(userId)).thenReturn(Optional.of(existingUser));

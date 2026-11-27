@@ -33,6 +33,7 @@ class FindUserByIdUseCaseImplTest {
     UUID userId = UUID.randomUUID();
     User existingUser = User.restore(
         userId,
+        UUID.randomUUID(),
         "João Vitor Marques",
         "Marques",
         "12345678900",

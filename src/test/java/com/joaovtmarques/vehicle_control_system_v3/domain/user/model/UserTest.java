@@ -13,17 +13,18 @@ import com.joaovtmarques.vehicle_control_system_v3.domain.user.exception.Invalid
 class UserTest {
 
   @Test
-  @DisplayName("Deve criar usuário válido e sanitizar pontuação do CPF")
-  void shouldCreateValidUserAndSanitizeCpf() {
-    UUID id = UUID.randomUUID();
+  @DisplayName("Deve criar usuário válido com authUserId (self-service) e sanitizar pontuação do CPF")
+  void shouldCreateValidUserWithAuthUserIdAndSanitizeCpf() {
+    UUID authUserId = UUID.randomUUID();
     User user = User.create(
-        id,
+        authUserId,
         "  João Vitor Marques  ",
         "  Marques  ",
         "123.456.789-00",
         MilitaryOrganization.BATALHAO_INFANTARIA);
 
-    assertEquals(id, user.getId());
+    assertNull(user.getId());
+    assertEquals(authUserId, user.getAuthUserId());
     assertEquals("João Vitor Marques", user.getName());
     assertEquals("Marques", user.getWarName());
     assertEquals("12345678900", user.getCpf());
@@ -32,18 +33,58 @@ class UserTest {
   }
 
   @Test
-  @DisplayName("Deve lançar exceção quando ID (JWT sub) for nulo")
-  void shouldThrowExceptionWhenIdIsNull() {
-    assertThrows(InvalidUserDataException.class,
-        () -> User.create(null, "João", "Marques", "12345678900", MilitaryOrganization.COMANDO_BRIGADA));
+  @DisplayName("Deve permitir criar usuário sem authUserId (cadastro administrativo por Sargenteante/Admin)")
+  void shouldCreateValidUserWithoutAuthUserId() {
+    User user = User.create(
+        null,
+        "Comandante Silva",
+        "Cel Silva",
+        "98765432100",
+        MilitaryOrganization.COMANDO_BRIGADA);
+
+    assertNull(user.getAuthUserId());
+    assertEquals("Comandante Silva", user.getName());
+    assertEquals("Cel Silva", user.getWarName());
+    assertEquals("98765432100", user.getCpf());
+  }
+
+  @Test
+  @DisplayName("Deve vincular conta de autenticação posteriormente via linkAuthAccount")
+  void shouldLinkAuthAccountSuccessfully() {
+    User user = User.restore(
+        UUID.randomUUID(),
+        null,
+        "Comandante Silva",
+        "Cel Silva",
+        "98765432100",
+        MilitaryOrganization.COMANDO_BRIGADA);
+
+    UUID newAuthUserId = UUID.randomUUID();
+    user.linkAuthAccount(newAuthUserId);
+
+    assertEquals(newAuthUserId, user.getAuthUserId());
+  }
+
+  @Test
+  @DisplayName("Deve lançar exceção ao tentar vincular authUserId nulo")
+  void shouldThrowWhenLinkingNullAuthAccount() {
+    User user = User.restore(
+        UUID.randomUUID(),
+        null,
+        "Comandante Silva",
+        "Cel Silva",
+        "98765432100",
+        MilitaryOrganization.COMANDO_BRIGADA);
+
+    assertThrows(InvalidUserDataException.class, () -> user.linkAuthAccount(null));
   }
 
   @Test
   @DisplayName("Deve lançar exceção quando CPF não tiver 11 dígitos")
   void shouldThrowExceptionWhenCpfIsInvalid() {
-    UUID id = UUID.randomUUID();
+    UUID authUserId = UUID.randomUUID();
     assertThrows(InvalidUserDataException.class,
-        () -> User.create(id, "João", "Marques", "12345", MilitaryOrganization.CIA_PREC));
+        () -> User.create(authUserId, "João", "Marques", "12345", MilitaryOrganization.CIA_PREC));
   }
 
   @Test

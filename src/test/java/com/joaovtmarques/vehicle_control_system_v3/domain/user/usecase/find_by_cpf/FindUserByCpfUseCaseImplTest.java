@@ -28,37 +28,56 @@ class FindUserByCpfUseCaseImplTest {
   private FindUserByCpfUseCaseImpl findUserByCpfUseCase;
 
   @Test
-  @DisplayName("Deve sanitizar CPF e retornar o usuário quando pertencer ao mesmo usuário autenticado")
+  @DisplayName("Deve sanitizar CPF e retornar o usuário quando authUserId corresponder ao usuário autenticado")
   void shouldReturnUserWhenCpfMatchesAuthenticatedUser() {
-    UUID userId = UUID.randomUUID();
-    User user = User.restore(userId, "João", "Marques", "12345678900", MilitaryOrganization.BATALHAO_INFANTARIA);
+    UUID localUserId = UUID.randomUUID();
+    UUID authUserId = UUID.randomUUID();
+    User user = User.restore(localUserId, authUserId, "João", "Marques", "12345678900",
+        MilitaryOrganization.BATALHAO_INFANTARIA);
     when(userRepository.findByCpf("12345678900")).thenReturn(Optional.of(user));
 
-    Optional<User> result = findUserByCpfUseCase.execute(new FindUserByCpfQuery(userId, "123.456.789-00"));
+    Optional<User> result = findUserByCpfUseCase.execute(new FindUserByCpfQuery(authUserId, "123.456.789-00"));
 
     assertTrue(result.isPresent());
-    assertEquals(userId, result.get().getId());
+    assertEquals(localUserId, result.get().getId());
+    assertEquals(authUserId, result.get().getAuthUserId());
   }
 
   @Test
-  @DisplayName("Deve lançar CpfAlreadyRegisteredException quando o CPF encontrado pertence a outro userId")
+  @DisplayName("Deve retornar o usuário pré-cadastrado por admin (authUserId nulo) para permitir vínculo")
+  void shouldReturnUserWhenPreRegisteredWithoutAuthUserId() {
+    UUID localUserId = UUID.randomUUID();
+    UUID loggedAuthUserId = UUID.randomUUID();
+    User preRegistered = User.restore(localUserId, null, "João", "Marques", "12345678900",
+        MilitaryOrganization.BATALHAO_INFANTARIA);
+    when(userRepository.findByCpf("12345678900")).thenReturn(Optional.of(preRegistered));
+
+    Optional<User> result = findUserByCpfUseCase.execute(new FindUserByCpfQuery(loggedAuthUserId, "123.456.789-00"));
+
+    assertTrue(result.isPresent());
+    assertEquals(localUserId, result.get().getId());
+  }
+
+  @Test
+  @DisplayName("Deve lançar CpfAlreadyRegisteredException quando o CPF encontrado pertence a outro authUserId")
   void shouldThrowWhenCpfBelongsToAnotherUser() {
-    UUID loggedUserId = UUID.randomUUID();
-    UUID ownerUserId = UUID.randomUUID();
-    User otherUser = User.restore(ownerUserId, "Outro", "Silva", "12345678900", MilitaryOrganization.CIA_PREC);
+    UUID loggedAuthUserId = UUID.randomUUID();
+    UUID ownerAuthUserId = UUID.randomUUID();
+    User otherUser = User.restore(UUID.randomUUID(), ownerAuthUserId, "Outro", "Silva", "12345678900",
+        MilitaryOrganization.CIA_PREC);
     when(userRepository.findByCpf("12345678900")).thenReturn(Optional.of(otherUser));
 
     assertThrows(CpfAlreadyRegisteredException.class,
-        () -> findUserByCpfUseCase.execute(new FindUserByCpfQuery(loggedUserId, "123.456.789-00")));
+        () -> findUserByCpfUseCase.execute(new FindUserByCpfQuery(loggedAuthUserId, "123.456.789-00")));
   }
 
   @Test
   @DisplayName("Deve retornar Optional.empty quando CPF ainda não existe na base")
   void shouldReturnEmptyWhenCpfNotFound() {
-    UUID loggedUserId = UUID.randomUUID();
+    UUID loggedAuthUserId = UUID.randomUUID();
     when(userRepository.findByCpf("12345678900")).thenReturn(Optional.empty());
 
-    Optional<User> result = findUserByCpfUseCase.execute(new FindUserByCpfQuery(loggedUserId, "123.456.789-00"));
+    Optional<User> result = findUserByCpfUseCase.execute(new FindUserByCpfQuery(loggedAuthUserId, "123.456.789-00"));
 
     assertTrue(result.isEmpty());
   }
