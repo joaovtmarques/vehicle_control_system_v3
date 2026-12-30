@@ -5,6 +5,7 @@ import java.util.Optional;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.exception.CpfAlreadyRegisteredException;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.exception.UserProfileAlreadyExistsException;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.MilitaryOrganization;
+import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.Rank;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.User;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.repository.UserRepository;
 
@@ -33,6 +34,7 @@ public class CreateUserUseCaseImpl implements CreateUserUseCase {
         existingUser.updateMilitaryInfo(
             command.name(),
             command.warName(),
+            Rank.fromString(command.rank()),
             MilitaryOrganization.fromString(command.militaryOrganization()));
         return userRepository.save(existingUser);
       }

@@ -9,28 +9,38 @@ public class User {
 
   private final UUID id;
   private UUID authUserId;
+  private final UUID createdByAuthUserId;
   private String name;
   private String warName;
+  private Rank rank;
   private final String cpf;
   private MilitaryOrganization militaryOrganization;
 
-  private User(UUID id, UUID authUserId, String name, String warName, String cpf,
+  private User(UUID id, UUID authUserId, UUID createdByAuthUserId, String name, String warName, Rank rank, String cpf,
       MilitaryOrganization militaryOrganization) {
     this.id = id;
     this.authUserId = authUserId;
+    this.createdByAuthUserId = createdByAuthUserId;
     this.name = name;
     this.warName = warName;
+    this.rank = rank;
     this.cpf = cpf;
     this.militaryOrganization = militaryOrganization;
   }
 
-  public static User create(UUID authUserId, String name, String warName, String cpf,
-      MilitaryOrganization militaryOrganization) {
+  public static User create(UUID authUserId, UUID createdByAuthUserId, String name, String warName, Rank rank,
+      String cpf, MilitaryOrganization militaryOrganization) {
+    if (createdByAuthUserId == null) {
+      throw new InvalidUserDataException("O ID do operador responsável pelo cadastro é obrigatório.");
+    }
     if (name == null || name.isBlank()) {
       throw new InvalidUserDataException("O nome completo é obrigatório.");
     }
     if (warName == null || warName.isBlank()) {
       throw new InvalidUserDataException("O nome de guerra é obrigatório.");
+    }
+    if (rank == null) {
+      throw new InvalidUserDataException("O Posto/Graduação é obrigatório.");
     }
     String sanitizedCpf = sanitizeAndValidateCpf(cpf);
     if (militaryOrganization == null) {
@@ -40,15 +50,17 @@ public class User {
     return new User(
         null,
         authUserId,
+        createdByAuthUserId,
         name.trim(),
         warName.trim(),
+        rank,
         sanitizedCpf,
         militaryOrganization);
   }
 
-  public static User restore(UUID id, UUID authUserId, String name, String warName, String cpf,
-      MilitaryOrganization militaryOrganization) {
-    return new User(id, authUserId, name, warName, cpf, militaryOrganization);
+  public static User restore(UUID id, UUID authUserId, UUID createdByAuthUserId, String name, String warName, Rank rank,
+      String cpf, MilitaryOrganization militaryOrganization) {
+    return new User(id, authUserId, createdByAuthUserId, name, warName, rank, cpf, militaryOrganization);
   }
 
   public void linkAuthAccount(UUID authUserId) {
@@ -58,12 +70,15 @@ public class User {
     this.authUserId = authUserId;
   }
 
-  public void updateMilitaryInfo(String name, String warName, MilitaryOrganization militaryOrganization) {
+  public void updateMilitaryInfo(String name, String warName, Rank rank, MilitaryOrganization militaryOrganization) {
     if (name == null || name.isBlank()) {
       throw new InvalidUserDataException("O nome completo é obrigatório.");
     }
     if (warName == null || warName.isBlank()) {
       throw new InvalidUserDataException("O nome de guerra é obrigatório.");
+    }
+    if (rank == null) {
+      throw new InvalidUserDataException("O Posto/Graduação é obrigatório.");
     }
     if (militaryOrganization == null) {
       throw new InvalidUserDataException("A Organização Militar é obrigatória.");
@@ -71,6 +86,7 @@ public class User {
 
     this.name = name.trim();
     this.warName = warName.trim();
+    this.rank = rank;
     this.militaryOrganization = militaryOrganization;
   }
 
@@ -93,12 +109,20 @@ public class User {
     return authUserId;
   }
 
+  public UUID getCreatedByAuthUserId() {
+    return createdByAuthUserId;
+  }
+
   public String getName() {
     return name;
   }
 
   public String getWarName() {
     return warName;
+  }
+
+  public Rank getRank() {
+    return rank;
   }
 
   public String getCpf() {
