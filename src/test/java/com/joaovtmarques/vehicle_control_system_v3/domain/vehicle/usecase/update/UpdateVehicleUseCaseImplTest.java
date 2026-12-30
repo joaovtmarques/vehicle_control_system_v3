@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.MilitaryOrganization;
+import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.Rank;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.User;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.repository.UserRepository;
 import com.joaovtmarques.vehicle_control_system_v3.domain.vehicle.exception.LicensePlateAlreadyRegisteredException;
@@ -44,7 +45,14 @@ class UpdateVehicleUseCaseImplTest {
     UUID authUserId = UUID.randomUUID();
 
     Vehicle existingVehicle = Vehicle.restore(vehicleId, localUserId, "ABC1234", "Gol", VehicleType.CAR, "Branco");
-    User owner = User.restore(localUserId, authUserId, "João", "Marques", "12345678900",
+    User owner = User.restore(
+        localUserId,
+        authUserId,
+        authUserId,
+        "João",
+        "Marques",
+        Rank.SGT_3,
+        "12345678900",
         MilitaryOrganization.BATALHAO_INFANTARIA);
 
     var command = new UpdateVehicleCommand(vehicleId, authUserId, false, "abc-1234", "VW Gol 1.6", "Prata", "CAR");
@@ -93,7 +101,15 @@ class UpdateVehicleUseCaseImplTest {
     UUID intruderAuthId = UUID.randomUUID();
 
     Vehicle existingVehicle = Vehicle.restore(vehicleId, ownerId, "ABC1234", "Corolla", VehicleType.CAR, "Preto");
-    User owner = User.restore(ownerId, ownerAuthId, "Outro", "Silva", "12345678900", MilitaryOrganization.CIA_PREC);
+    User owner = User.restore(
+        ownerId,
+        ownerAuthId,
+        ownerAuthId,
+        "Outro",
+        "Silva",
+        Rank.CB,
+        "12345678900",
+        MilitaryOrganization.CIA_PREC);
 
     var command = new UpdateVehicleCommand(vehicleId, intruderAuthId, false, "ABC1234", "Corolla", "Azul", "CAR");
 

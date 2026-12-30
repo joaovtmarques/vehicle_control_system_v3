@@ -16,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.exception.UserNotFoundException;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.MilitaryOrganization;
+import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.Rank;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.User;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.repository.UserRepository;
 import com.joaovtmarques.vehicle_control_system_v3.domain.vehicle.exception.LicensePlateAlreadyRegisteredException;
@@ -39,7 +40,15 @@ class CreateVehicleUseCaseImplTest {
   @DisplayName("Deve cadastrar veículo com sucesso mesmo para militar sem conta no auth-service (authUserId nulo)")
   void shouldCreateVehicleForPreRegisteredMilitaryUser() {
     UUID localUserId = UUID.randomUUID();
-    User commander = User.restore(localUserId, null, "Comandante Silva", "Cel Silva", "12345678900",
+    UUID adminAuthUserId = UUID.randomUUID();
+    User commander = User.restore(
+        localUserId,
+        null,
+        adminAuthUserId,
+        "Comandante Silva",
+        "Cel Silva",
+        Rank.CEL,
+        "12345678900",
         MilitaryOrganization.COMANDO_BRIGADA);
     var command = new CreateVehicleCommand(localUserId, "abc-1d23", "Toyota Hilux", "Prata", "CAR");
 
@@ -72,7 +81,15 @@ class CreateVehicleUseCaseImplTest {
   @DisplayName("Deve lançar LicensePlateAlreadyRegisteredException se a placa já estiver cadastrada")
   void shouldThrowWhenLicensePlateAlreadyExists() {
     UUID userId = UUID.randomUUID();
-    User owner = User.restore(userId, UUID.randomUUID(), "João", "Marques", "12345678900",
+    UUID authUserId = UUID.randomUUID();
+    User owner = User.restore(
+        userId,
+        authUserId,
+        authUserId,
+        "João",
+        "Marques",
+        Rank.SGT_3,
+        "12345678900",
         MilitaryOrganization.BATALHAO_INFANTARIA);
     Vehicle existingVehicle = Vehicle.restore(UUID.randomUUID(), userId, "ABC1234", "Gol", VehicleType.CAR, "Preto");
     var command = new CreateVehicleCommand(userId, "abc-1234", "Onix", "Branco", "CAR");

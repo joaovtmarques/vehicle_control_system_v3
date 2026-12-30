@@ -14,6 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.MilitaryOrganization;
+import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.Rank;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.User;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.repository.UserRepository;
 import com.joaovtmarques.vehicle_control_system_v3.domain.vehicle.exception.UnauthorizedVehicleOperationException;
@@ -42,7 +43,15 @@ class DeleteVehicleByIdUseCaseImplTest {
     UUID authUserId = UUID.randomUUID();
 
     Vehicle vehicle = Vehicle.restore(vehicleId, ownerId, "ABC1234", "Onix", VehicleType.CAR, "Branco");
-    User owner = User.restore(ownerId, authUserId, "João", "Marques", "12345678900", MilitaryOrganization.BASE_ADM);
+    User owner = User.restore(
+        ownerId,
+        authUserId,
+        authUserId,
+        "João",
+        "Marques",
+        Rank.SGT_3,
+        "12345678900",
+        MilitaryOrganization.BASE_ADM);
 
     when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(vehicle));
     when(userRepository.findById(ownerId)).thenReturn(Optional.of(owner));
@@ -70,8 +79,17 @@ class DeleteVehicleByIdUseCaseImplTest {
   void shouldThrowWhenNonAdminDeletesAnotherUsersVehicle() {
     UUID vehicleId = UUID.randomUUID();
     UUID ownerId = UUID.randomUUID();
+    UUID ownerAuthId = UUID.randomUUID();
     Vehicle vehicle = Vehicle.restore(vehicleId, ownerId, "ABC1234", "Onix", VehicleType.CAR, "Branco");
-    User owner = User.restore(ownerId, UUID.randomUUID(), "Outro", "Silva", "12345678900", MilitaryOrganization.PEL_PE);
+    User owner = User.restore(
+        ownerId,
+        ownerAuthId,
+        ownerAuthId,
+        "Outro",
+        "Silva",
+        Rank.CB,
+        "12345678900",
+        MilitaryOrganization.PEL_PE);
 
     when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(vehicle));
     when(userRepository.findById(ownerId)).thenReturn(Optional.of(owner));
