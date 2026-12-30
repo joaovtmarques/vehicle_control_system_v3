@@ -15,6 +15,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.exception.UserNotFoundException;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.MilitaryOrganization;
+import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.Rank;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.User;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.repository.UserRepository;
 
@@ -34,8 +35,10 @@ class FindUserByIdUseCaseImplTest {
     User existingUser = User.restore(
         userId,
         UUID.randomUUID(),
+        UUID.randomUUID(),
         "João Vitor Marques",
         "Marques",
+        Rank.SGT_3,
         "12345678900",
         MilitaryOrganization.COMANDO_BRIGADA);
 

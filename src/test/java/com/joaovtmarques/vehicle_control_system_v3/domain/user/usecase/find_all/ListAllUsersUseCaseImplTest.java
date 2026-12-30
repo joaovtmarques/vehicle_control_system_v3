@@ -15,6 +15,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.MilitaryOrganization;
+import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.Rank;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.model.User;
 import com.joaovtmarques.vehicle_control_system_v3.domain.user.repository.UserRepository;
 
@@ -33,15 +34,19 @@ class ListAllUsersUseCaseImplTest {
     User user1 = User.restore(
         UUID.randomUUID(),
         UUID.randomUUID(),
+        UUID.randomUUID(),
         "João Vitor Marques",
         "Marques",
+        Rank.SGT_3,
         "11111111111",
         MilitaryOrganization.COMANDO_BRIGADA);
     User user2 = User.restore(
         UUID.randomUUID(),
         null,
+        UUID.randomUUID(),
         "Lucas Silva",
         "Silva",
+        Rank.CB,
         "22222222222",
         MilitaryOrganization.BATALHAO_INFANTARIA);
 
