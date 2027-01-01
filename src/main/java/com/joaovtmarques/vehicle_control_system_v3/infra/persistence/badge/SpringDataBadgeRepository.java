@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import com.joaovtmarques.vehicle_control_system_v3.domain.badge.model.BadgeStatus;
 
@@ -18,4 +19,7 @@ public interface SpringDataBadgeRepository extends JpaRepository<BadgeJpaEntity,
   List<BadgeJpaEntity> findByStatus(BadgeStatus status);
 
   List<BadgeJpaEntity> findByDeletionRequestedTrue();
+
+  @Query("SELECT COALESCE(MAX(b.badgeNumber), 0) FROM BadgeJpaEntity b")
+  Integer findMaxBadgeNumber();
 }

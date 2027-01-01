@@ -71,6 +71,12 @@ public class BadgeRepositoryAdapter implements BadgeRepository {
   }
 
   @Override
+  public Integer findMaxBadgeNumber() {
+    Integer max = jpaRepository.findMaxBadgeNumber();
+    return max != null ? max : 0;
+  }
+
+  @Override
   public void deleteById(UUID id) {
     jpaRepository.deleteById(id);
   }

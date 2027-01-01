@@ -13,6 +13,7 @@ public class Badge {
   private final UUID userId;
   private final UUID createdByAuthUserId;
   private BadgeStatus status;
+  private final Integer badgeNumber;
   private String rejectionReason;
   private boolean deletionRequested;
   private String deletionRequestReason;
@@ -25,6 +26,7 @@ public class Badge {
       UUID vehicleId,
       UUID userId,
       UUID createdByAuthUserId,
+      Integer badgeNumber,
       BadgeStatus status,
       String rejectionReason,
       boolean deletionRequested,
@@ -37,6 +39,7 @@ public class Badge {
     this.userId = userId;
     this.createdByAuthUserId = createdByAuthUserId;
     this.status = status;
+    this.badgeNumber = badgeNumber;
     this.rejectionReason = rejectionReason;
     this.deletionRequested = deletionRequested;
     this.deletionRequestReason = deletionRequestReason;
@@ -45,7 +48,7 @@ public class Badge {
     this.createdAt = createdAt;
   }
 
-  public static Badge create(UUID vehicleId, UUID userId, UUID createdByAuthUserId) {
+  public static Badge create(UUID vehicleId, UUID userId, UUID createdByAuthUserId, Integer badgeNumber) {
     if (vehicleId == null) {
       throw new InvalidBadgeDataException("O ID do veículo é obrigatório.");
     }
@@ -55,12 +58,16 @@ public class Badge {
     if (createdByAuthUserId == null) {
       throw new InvalidBadgeDataException("O ID do operador responsável pela criação é obrigatório.");
     }
+    if (badgeNumber == null || badgeNumber < 1) {
+      throw new InvalidBadgeDataException("O número de ordem do selo deve ser maior que zero.");
+    }
 
     return new Badge(
         null,
         vehicleId,
         userId,
         createdByAuthUserId,
+        badgeNumber,
         BadgeStatus.PENDING,
         null,
         false,
@@ -76,6 +83,7 @@ public class Badge {
       UUID userId,
       UUID createdByAuthUserId,
       BadgeStatus status,
+      Integer badgeNumber,
       String rejectionReason,
       boolean deletionRequested,
       String deletionRequestReason,
@@ -87,6 +95,7 @@ public class Badge {
         vehicleId,
         userId,
         createdByAuthUserId,
+        badgeNumber,
         status,
         rejectionReason,
         deletionRequested,
@@ -146,6 +155,10 @@ public class Badge {
 
   public UUID getCreatedByAuthUserId() {
     return createdByAuthUserId;
+  }
+
+  public Integer getBadgeNumber() {
+    return badgeNumber;
   }
 
   public BadgeStatus getStatus() {

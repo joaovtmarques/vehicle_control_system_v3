@@ -24,5 +24,7 @@ public interface BadgeRepository {
 
   List<Badge> findByDeletionRequestedTrue();
 
+  Integer findMaxBadgeNumber();
+
   void deleteById(UUID id);
 }

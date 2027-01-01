@@ -41,7 +41,8 @@ public class CreateBadgeUseCaseImpl implements CreateBadgeUseCase {
       throw new BadgeAlreadyExistsException("Já existe um selo cadastrado ou em análise para este veículo.");
     }
 
-    Badge badge = Badge.create(command.vehicleId(), command.userId(), command.createdByAuthUserId());
+    Integer nextNumber = badgeRepository.findMaxBadgeNumber() + 1;
+    Badge badge = Badge.create(command.vehicleId(), command.userId(), command.createdByAuthUserId(), nextNumber);
     return badgeRepository.save(badge);
   }
 }

@@ -31,6 +31,9 @@ public class BadgeJpaEntity {
   @Column(name = "created_by_auth_user_id", nullable = false, updatable = false)
   private UUID createdByAuthUserId;
 
+  @Column(name = "badge_number", nullable = false, unique = true)
+  Integer badgeNumber;
+
   @Enumerated(EnumType.STRING)
   @Column(nullable = false)
   private BadgeStatus status;
@@ -61,6 +64,7 @@ public class BadgeJpaEntity {
       UUID vehicleId,
       UUID userId,
       UUID createdByAuthUserId,
+      Integer badgeNumber,
       BadgeStatus status,
       String rejectionReason,
       boolean deletionRequested,
@@ -72,6 +76,7 @@ public class BadgeJpaEntity {
     this.vehicleId = vehicleId;
     this.userId = userId;
     this.createdByAuthUserId = createdByAuthUserId;
+    this.badgeNumber = badgeNumber;
     this.status = status;
     this.rejectionReason = rejectionReason;
     this.deletionRequested = deletionRequested;
@@ -95,6 +100,10 @@ public class BadgeJpaEntity {
 
   public UUID getCreatedByAuthUserId() {
     return createdByAuthUserId;
+  }
+
+  public Integer getBadgeNumber() {
+    return badgeNumber;
   }
 
   public BadgeStatus getStatus() {
