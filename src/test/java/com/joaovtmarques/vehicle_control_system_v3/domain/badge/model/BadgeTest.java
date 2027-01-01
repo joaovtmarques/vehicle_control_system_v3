@@ -13,18 +13,19 @@ import com.joaovtmarques.vehicle_control_system_v3.domain.badge.exception.Invali
 class BadgeTest {
 
   @Test
-  @DisplayName("Deve criar selo com status inicial PENDING")
+  @DisplayName("Deve criar selo com status inicial PENDING e número de ordem válido")
   void shouldCreateBadgeWithPendingStatus() {
     UUID vehicleId = UUID.randomUUID();
     UUID userId = UUID.randomUUID();
     UUID createdBy = UUID.randomUUID();
 
-    Badge badge = Badge.create(vehicleId, userId, createdBy);
+    Badge badge = Badge.create(vehicleId, userId, createdBy, 1);
 
     assertNull(badge.getId());
     assertEquals(vehicleId, badge.getVehicleId());
     assertEquals(userId, badge.getUserId());
     assertEquals(createdBy, badge.getCreatedByAuthUserId());
+    assertEquals(1, badge.getBadgeNumber());
     assertEquals(BadgeStatus.PENDING, badge.getStatus());
     assertNull(badge.getRejectionReason());
     assertFalse(badge.isDeletionRequested());
@@ -35,9 +36,18 @@ class BadgeTest {
   }
 
   @Test
+  @DisplayName("Deve lançar exceção quando badgeNumber for nulo ou menor que 1")
+  void shouldThrowWhenBadgeNumberIsInvalid() {
+    assertThrows(InvalidBadgeDataException.class,
+        () -> Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), null));
+    assertThrows(InvalidBadgeDataException.class,
+        () -> Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 0));
+  }
+
+  @Test
   @DisplayName("Deve aprovar selo limpando motivo de rejeição e solicitação de exclusão")
   void shouldApproveBadgeAndClearRejectionFields() {
-    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
     UUID adminId = UUID.randomUUID();
     badge.reject(adminId, "CNH ilegível");
     badge.requestDeletion("Preciso reenviar a foto");
@@ -55,7 +65,7 @@ class BadgeTest {
   @Test
   @DisplayName("Deve rejeitar selo informando o motivo obrigatório")
   void shouldRejectBadgeWithReason() {
-    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
     UUID adminId = UUID.randomUUID();
 
     badge.reject(adminId, "  CRLV vencido  ");
@@ -69,7 +79,7 @@ class BadgeTest {
   @Test
   @DisplayName("Deve lançar exceção ao rejeitar selo sem motivo")
   void shouldThrowWhenRejectingWithoutReason() {
-    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
 
     assertThrows(InvalidBadgeDataException.class, () -> badge.reject(UUID.randomUUID(), "   "));
   }
@@ -77,7 +87,7 @@ class BadgeTest {
   @Test
   @DisplayName("Deve permitir solicitar exclusão apenas para selo REJECTED")
   void shouldAllowDeletionRequestOnlyWhenRejected() {
-    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
 
     assertThrows(InvalidBadgeDataException.class, () -> badge.requestDeletion("Dados errados"));
 

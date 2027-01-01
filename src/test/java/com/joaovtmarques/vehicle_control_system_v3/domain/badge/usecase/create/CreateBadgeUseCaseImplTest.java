@@ -45,7 +45,7 @@ class CreateBadgeUseCaseImplTest {
   private CreateBadgeUseCaseImpl createBadgeUseCase;
 
   @Test
-  @DisplayName("Deve criar selo com status PENDING quando militar e veículo forem válidos")
+  @DisplayName("Deve criar selo com status PENDING e próximo badgeNumber sequencial")
   void shouldCreateBadgeSuccessfully() {
     UUID userId = UUID.randomUUID();
     UUID vehicleId = UUID.randomUUID();
@@ -58,12 +58,14 @@ class CreateBadgeUseCaseImplTest {
     when(userRepository.findById(userId)).thenReturn(Optional.of(user));
     when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(vehicle));
     when(badgeRepository.findByVehicleId(vehicleId)).thenReturn(Optional.empty());
+    when(badgeRepository.findMaxBadgeNumber()).thenReturn(5);
     when(badgeRepository.save(any(Badge.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
     Badge created = createBadgeUseCase.execute(new CreateBadgeCommand(vehicleId, userId, operatorId));
 
     assertNotNull(created);
     assertEquals(BadgeStatus.PENDING, created.getStatus());
+    assertEquals(6, created.getBadgeNumber());
     assertEquals(vehicleId, created.getVehicleId());
     assertEquals(userId, created.getUserId());
     assertEquals(operatorId, created.getCreatedByAuthUserId());
@@ -123,7 +125,7 @@ class CreateBadgeUseCaseImplTest {
     User user = User.restore(userId, null, UUID.randomUUID(), "Silva", "Silva", Rank.CB, "12345678900",
         MilitaryOrganization.BASE_ADM);
     Vehicle vehicle = Vehicle.restore(vehicleId, userId, "ABC1234", "Gol", VehicleType.CAR, "Branco");
-    Badge existing = Badge.create(vehicleId, userId, UUID.randomUUID());
+    Badge existing = Badge.create(vehicleId, userId, UUID.randomUUID(), 1);
 
     when(userRepository.findById(userId)).thenReturn(Optional.of(user));
     when(vehicleRepository.findById(vehicleId)).thenReturn(Optional.of(vehicle));

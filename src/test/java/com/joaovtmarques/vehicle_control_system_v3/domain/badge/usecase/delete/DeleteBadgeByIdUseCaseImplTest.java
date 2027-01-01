@@ -31,7 +31,7 @@ class DeleteBadgeByIdUseCaseImplTest {
   @DisplayName("Deve permitir exclusão definitiva por ADMIN/MASTER")
   void shouldAllowAdminToDeleteBadge() {
     UUID badgeId = UUID.randomUUID();
-    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
 
     when(badgeRepository.findById(badgeId)).thenReturn(Optional.of(badge));
 

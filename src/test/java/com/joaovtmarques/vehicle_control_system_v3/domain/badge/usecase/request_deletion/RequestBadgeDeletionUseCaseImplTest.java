@@ -32,7 +32,7 @@ class RequestBadgeDeletionUseCaseImplTest {
   void shouldAllowCreatorToRequestDeletionForRejectedBadge() {
     UUID badgeId = UUID.randomUUID();
     UUID sargenteanteId = UUID.randomUUID();
-    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), sargenteanteId);
+    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), sargenteanteId, 1);
     badge.reject(UUID.randomUUID(), "Placa incorreta");
 
     when(badgeRepository.findById(badgeId)).thenReturn(Optional.of(badge));
@@ -50,7 +50,7 @@ class RequestBadgeDeletionUseCaseImplTest {
   @DisplayName("Deve bloquear usuário comum que tente solicitar exclusão de selo criado por outro operador")
   void shouldThrowWhenNonCreatorNonAdminRequestsDeletion() {
     UUID badgeId = UUID.randomUUID();
-    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
     badge.reject(UUID.randomUUID(), "Erro");
 
     when(badgeRepository.findById(badgeId)).thenReturn(Optional.of(badge));

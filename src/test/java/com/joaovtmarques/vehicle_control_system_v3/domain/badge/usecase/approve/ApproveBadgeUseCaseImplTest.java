@@ -34,7 +34,7 @@ class ApproveBadgeUseCaseImplTest {
   void shouldAllowAdminToApproveBadge() {
     UUID badgeId = UUID.randomUUID();
     UUID adminId = UUID.randomUUID();
-    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID());
+    Badge badge = Badge.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), 1);
 
     when(badgeRepository.findById(badgeId)).thenReturn(Optional.of(badge));
     when(badgeRepository.save(any(Badge.class))).thenAnswer(invocation -> invocation.getArgument(0));
