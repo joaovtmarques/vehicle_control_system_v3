@@ -38,6 +38,10 @@ import com.joaovtmarques.vehicle_control_system_v3.domain.vehicle.exception.Vehi
 import com.joaovtmarques.vehicle_control_system_v3.domain.vehicle.model.Vehicle;
 import com.joaovtmarques.vehicle_control_system_v3.domain.vehicle.repository.VehicleRepository;
 import com.joaovtmarques.vehicle_control_system_v3.infra.security.AuthenticatedUser;
+import com.joaovtmarques.vehicle_control_system_v3.infra.web.badge.dto.CreateBadgeRequest;
+import com.joaovtmarques.vehicle_control_system_v3.infra.web.badge.dto.ReasonRequest;
+
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/badges")
@@ -77,15 +81,9 @@ public class BadgeController {
     this.badgeDocumentGeneratorPort = badgeDocumentGeneratorPort;
   }
 
-  public record CreateBadgeRequest(UUID vehicleId, UUID userId) {
-  }
-
-  public record ReasonRequest(String reason) {
-  }
-
   @PostMapping
   public ResponseEntity<Badge> create(
-      @RequestBody CreateBadgeRequest request,
+      @Valid @RequestBody CreateBadgeRequest request,
       @AuthenticationPrincipal AuthenticatedUser authUser) {
     Badge created = createBadgeUseCase.execute(
         new CreateBadgeCommand(request.vehicleId(), request.userId(), authUser.authUserId()));
@@ -112,7 +110,7 @@ public class BadgeController {
   @PatchMapping("/{id}/reject")
   public ResponseEntity<Badge> reject(
       @PathVariable UUID id,
-      @RequestBody ReasonRequest request,
+      @Valid @RequestBody ReasonRequest request,
       @AuthenticationPrincipal AuthenticatedUser authUser) {
     Badge rejected = rejectBadgeUseCase.execute(
         new RejectBadgeCommand(id, authUser.authUserId(), request.reason(), authUser.isAdminOrMaster()));
@@ -122,10 +120,11 @@ public class BadgeController {
   @PatchMapping("/{id}/request-deletion")
   public ResponseEntity<Badge> requestDeletion(
       @PathVariable UUID id,
-      @RequestBody ReasonRequest request,
+      @Valid @RequestBody ReasonRequest request,
       @AuthenticationPrincipal AuthenticatedUser authUser) {
     Badge updated = requestDeletionUseCase.execute(
-        new RequestBadgeDeletionCommand(id, authUser.authUserId(), request.reason(), authUser.isAdminOrMaster()));
+        new RequestBadgeDeletionCommand(id, authUser.authUserId(), request.reason(),
+            authUser.isAdminOrMaster()));
     return ResponseEntity.ok(updated);
   }
 

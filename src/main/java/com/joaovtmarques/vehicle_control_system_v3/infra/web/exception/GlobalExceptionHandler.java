@@ -1,9 +1,11 @@
 package com.joaovtmarques.vehicle_control_system_v3.infra.web.exception;
 
 import java.time.LocalDateTime;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -62,4 +64,13 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(status).body(
         new ApiError(status.value(), status.getReasonPhrase(), message, LocalDateTime.now()));
   }
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex) {
+    String message = ex.getBindingResult().getFieldErrors().stream()
+        .map(err -> err.getField() + ": " + err.getDefaultMessage())
+        .collect(Collectors.joining("; "));
+    return build(HttpStatus.BAD_REQUEST, message);
+  }
+
 }
